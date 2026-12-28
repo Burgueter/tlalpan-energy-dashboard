@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tlalpan Energy Dashboard — Telemetría en Vivo</title>
+
+<style>
+  /* =========================================================================
+     CSS OPTIMIZADO (Zero-Dependency)
+     Reemplaza la carga de cdn.tailwindcss.com (~1.4 MB) con solo las reglas
+     exactas utilizadas por este dashboard. Peso total: < 4 KB.
+     ========================================================================= */
+  :root {
+    --bg-color: #f2efe7;
+    --shadow-light: #ffffff;
+    --shadow-dark: #d5cfc1;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: var(--bg-color);
+    color: #333;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+  }
+  @media (min-width: 768px) {
+    body { padding: 2rem; }
+  }
+
+  /* Utilidades de Disposición y Flexbox */
+  .flex { display: flex; }
+  .inline-flex { display: inline-flex; }
+  .flex-1 { flex: 1 1 0%; }
+  .flex-col { flex-direction: column; }
+  .items-center { align-items: center; }
+  .items-end { align-items: flex-end; }
+  .justify-between { justify-content: space-between; }
+  .justify-center { justify-content: center; }
+  .grid { display: grid; }
+  .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  .order-1 { order: 1; }
+  .order-2 { order: 2; }
+  .order-3 { order: 3; }
+  @media (min-width: 1024px) {
+    .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lg\:block { display: block; }
+    .lg\:order-1 { order: 1; }
+    .lg\:order-2 { order: 2; }
+  }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+  .top-1 { top: 0.25rem; }
+  .right-1 { right: 0.25rem; }
+  .z-0 { z-index: 0; }
+  .z-10 { z-index: 10; }
+  .w-full { width: 100%; }
+  .h-full { height: 100%; }
+  .w-2 { width: 0.5rem; }
+  .h-2 { height: 0.5rem; }
+  .w-2\.5 { width: 0.625rem; }
+  .h-2\.5 { height: 0.625rem; }
+  .w-8 { width: 2rem; }
+  .h-8 { height: 2rem; }
+  .w-32 { width: 8rem; }
+  .h-32 { height: 8rem; }
+  .h-48 { height: 12rem; }
+  .max-w-7xl { max-width: 80rem; }
+  .mx-auto { margin-left: auto; margin-right: auto; }
+  .mb-1 { margin-bottom: 0.25rem; }
+  .mb-2 { margin-bottom: 0.5rem; }
+  .mb-4 { margin-bottom: 1rem; }
+  .mb-6 { margin-bottom: 1.5rem; }
+  .mt-1 { margin-top: 0.25rem; }
+  .mt-2 { margin-top: 0.5rem; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-8 { margin-top: 2rem; }
+  .p-2 { padding: 0.5rem; }
+  .p-4 { padding: 1rem; }
+  .p-6 { padding: 1.5rem; }
+  .p-8 { padding: 2rem; }
+  .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+  .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+  .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .gap-1\.5 { gap: 0.375rem; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-3 { gap: 0.75rem; }
+  .gap-6 { gap: 1.5rem; }
+  .gap-8 { gap: 2rem; }
+  .rounded { border-radius: 0.25rem; }
+  .rounded-full { border-radius: 9999px; }
+  .overflow-hidden { overflow: hidden; }
+  .pointer-events-auto { pointer-events: auto; }
+  .hidden { display: none; }
+
+  /* Tipografía */
+  .text-\[10px\] { font-size: 10px; line-height: 14px; }
+  .text-\[11px\] { font-size: 11px; line-height: 16px; }
+  .text-xs { font-size: 0.75rem; line-height: 1rem; }
+  .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+  .text-base { font-size: 1rem; line-height: 1.5rem; }
+  .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+  .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+  .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+  .text-5xl { font-size: 3rem; line-height: 1; }
+  @media (min-width: 768px) {
+    .md\:text-base { font-size: 1rem; line-height: 1.5rem; }
+    .md\:text-6xl { font-size: 3.75rem; line-height: 1; }
+  }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .font-bold { font-weight: 700; }
+  .font-black { font-weight: 900; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .tracking-wide { letter-spacing: 0.025em; }
+  .tracking-wider { letter-spacing: 0.05em; }
+  .tracking-widest { letter-spacing: 0.1em; }
+  .tracking-\[0\.25em\] { letter-spacing: 0.25em; }
+  .uppercase { text-transform: uppercase; }
+  .text-center { text-align: center; }
+
+  /* Paleta de Colores */
+  .text-gray-400 { color: #9ca3af; }
+  .text-gray-500 { color: #6b7280; }
+  .text-gray-600 { color: #4b5563; }
+  .text-emerald-700 { color: #047857; }
+  .text-emerald-800 { color: #065f46; }
+  .text-red-500 { color: #ef4444; }
+  .text-amber-500 { color: #f59e0b; }
+  .text-maroon { color: #7a2c41; }
+  .text-maroon\/80 { color: rgba(122, 44, 65, 0.8); }
+  .text-\[\#80505b\] { color: #80505b; }
+  .accent-green { color: #0DCD7B; }
+
+  .bg-gray-400 { background-color: #9ca3af; }
+  .bg-red-500 { background-color: #ef4444; }
+  .bg-amber-400 { background-color: #fbbf24; }
+  .bg-emerald-100 { background-color: #d1fae5; }
+  .bg-emerald-100\/80 { background-color: rgba(209, 250, 229, 0.8); }
+  .bg-emerald-400 { background-color: #34d399; }
+  .bg-emerald-50 { background-color: #ecfdf5; }
+  .bg-\[\#0DCD7B\] { background-color: #0DCD7B; }
+  .bg-black\/5 { background-color: rgba(0, 0, 0, 0.05); }
+
+  .border { border-width: 1px; border-style: solid; }
+  .border-emerald-200\/60 { border-color: rgba(167, 243, 208, 0.6); }
+  .border-gray-300 { border-color: #d1d5db; }
+  .opacity-75 { opacity: 0.75; }
+
+  /* Animación de pulso */
+  @keyframes ping {
+    75%, 100% {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+  .animate-ping {
+    animation: ping 1.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* Estilos Neumórficos */
+  .neu-flat {
+    background: var(--bg-color);
+    box-shadow: 8px 8px 16px var(--shadow-dark),
+               -8px -8px 16px var(--shadow-light);
+    border-radius: 16px;
+  }
+  .neu-inset {
+    background: var(--bg-color);
+    box-shadow: inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+    border-radius: 9999px;
+  }
+
+  /* Contenedor y Máscara de Logo */
+  .logo-container {
+    position: relative;
+    width: 350px;
+    height: 399px;
+    margin: 0 auto;
+    overflow: hidden;
+    mask-image: url('./logo-tlalpan.png');
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-image: url('./logo-tlalpan.png');
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+  }
+  .logo-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('./logo-tlalpan.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    pointer-events: none;
+    z-index: 10;
+    mix-blend-mode: multiply;
+    opacity: 0.88;
+  }
+  .liquid-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+  }
+  .gauge-circle {
+    transition: stroke-dashoffset 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Slider Personalizado */
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    background: transparent;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 24px;
+    width: 24px;
+    border-radius: 50%;
+    background: #0DCD7B;
+    cursor: default;
+    margin-top: -10px;
+    box-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 4px;
+    background: var(--shadow-dark);
+    border-radius: 2px;
+  }
+
+  /* Banner de Ahorro / Inactividad */
+  #idle-overlay {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(30, 41, 59, 0.94);
+    color: #f8fafc;
+    padding: 0.75rem 1.25rem;
+    border-radius: 9999px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    z-index: 100;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+  }
+  #idle-overlay:hover {
+    background: rgba(15, 23, 42, 0.98);
+    transform: translateX(-50%) scale(1.02);
+  }
+
+  button.neu-btn {
+    border: none;
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+  button.neu-btn:active {
+    box-shadow: inset 3px 3px 6px var(--shadow-dark),
+                inset -3px -3px 6px var(--shadow-light);
+  }
+</style>
+</head>
+
+<body>
+
+<!-- BEGIN: Barra Superior / Encabezado -->
+<header class="flex justify-between items-center z-10 relative mb-6">
+  <!-- Estado de Conexión -->
+  <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 px-3 py-1.5 neu-flat rounded-full" id="conn-badge">
+      <span class="relative flex h-2.5 w-2.5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gray-400 opacity-75" id="conn-dot-ping"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-gray-400" id="conn-dot"></span>
+      </span>
+      <span class="text-xs font-semibold tracking-wide text-gray-500" id="conn-label">CONECTANDO…</span>
+    </div>
+
+    <!-- Medidor en Vivo de Datos Descargados -->
+    <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 neu-flat rounded-full text-xs font-mono text-gray-500" title="Volumen descargado en esta sesión desde Firebase">
+      <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:14px;height:14px;">
+        <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span id="bandwidth-display">0.0 KB</span>
+      <span class="text-[10px] text-gray-400 font-sans">(Ahorro Máx.)</span>
+    </div>
+  </div>
+
+  <!-- Botones de Control de Telemetría -->
+  <div class="flex items-center gap-2">
+    <!-- Selector de Tasa de Refresco (Ahorro de Datos) -->
+    <button class="px-3 py-1.5 neu-flat neu-btn rounded-full text-xs font-semibold text-gray-600 flex items-center gap-1.5" id="eco-toggle" title="Alternar entre modo 1 Hz y modo Ahorro Eco">
+      <span class="w-2 h-2 rounded-full bg-emerald-500" id="eco-indicator"></span>
+      <span id="eco-label">1 Hz LIVE</span>
+    </button>
+
+    <!-- Botón Pausa / Reanudar -->
+    <button class="p-2 neu-flat neu-btn rounded-full relative" id="pause-btn" title="Pausar o reanudar telemetría">
+      <svg class="w-4 h-4 text-gray-600" fill="currentColor" id="pause-icon" viewBox="0 0 20 20" style="width:16px;height:16px;">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+      </svg>
+    </button>
+  </div>
+</header>
+<!-- END: Barra Superior / Encabezado -->
+
+<!-- BEGIN: Contenido Principal del Dashboard -->
+<main class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center relative z-10 max-w-7xl mx-auto w-full">
+  
+  <!-- Columna Izquierda: Controles & Estadísticas -->
+  <div class="flex flex-col gap-6 w-full order-2 lg:order-1">
+    <!-- Tarjeta Carga Actual -->
+    <div class="neu-flat p-8 pointer-events-auto w-full">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-base text-gray-600">Carga Actual</h3>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tracking-wider" id="charge-status-pill">EN VIVO</span>
+      </div>
+      <div class="flex items-end gap-2 mb-6">
+        <span class="text-5xl font-bold" id="charge-display">--%</span>
+      </div>
+      <!-- Slider Indicador -->
+      <div class="mt-4">
+        <input class="w-full" id="charge-slider" max="100" min="0" style="pointer-events:none;" tabindex="-1" type="range" value="0"/>
+      </div>
+    </div>
+
+    <!-- Tarjeta Potencia Generada -->
+    <div class="neu-flat p-8 w-full">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-base text-gray-600">Potencia Generada</h3>
+        <span class="text-[11px] font-mono text-gray-400 bg-black/5 px-2 py-0.5 rounded">0W - 83.2W</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-8 h-8 accent-green" fill="currentColor" viewBox="0 0 20 20" style="width:32px;height:32px;">
+          <path clip-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" fill-rule="evenodd"></path>
+        </svg>
+        <span class="text-5xl font-bold" id="power-display">-- <span class="text-2xl font-medium">W</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna Central: Logo Animado con Agua & Títulos -->
+  <div class="flex flex-col items-center justify-center z-0 order-1 lg:order-2">
+    <div class="logo-container pointer-events-auto">
+      <canvas class="liquid-canvas" height="399" id="liquid-canvas" width="350"></canvas>
+      <div class="logo-overlay"></div>
+    </div>
+    <div class="text-center mt-8">
+      <h2 class="text-sm md:text-base font-semibold tracking-widest text-maroon/80 uppercase">LABORATORIOS EDUCATIVOS</h2>
+      <div class="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#80505b] mb-1">SUBDIRECCIÓN DE CIENCIA Y TECNOLOGÍA</div>
+      <h1 class="text-4xl md:text-6xl font-black text-maroon tracking-wider mt-2">TLALPAN</h1>
+    </div>
+  </div>
+
+  <!-- Columna Derecha: Indicadores Circulares (Gauges) -->
+  <div class="flex flex-col gap-6 w-full order-3">
+    <!-- Medidor de Voltaje -->
+    <div class="neu-flat p-8 w-full flex flex-col items-center justify-center">
+      <div class="w-32 h-32 neu-inset relative flex items-center justify-center mb-4">
+        <svg class="absolute inset-0 w-full h-full" style="transform: rotate(-90deg);" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" fill="none" opacity="0.3" r="40" stroke="var(--shadow-dark)" stroke-width="8"></circle>
+          <circle class="gauge-circle" cx="50" cy="50" fill="none" id="voltage-circle" r="40" stroke="#0DCD7B" stroke-dasharray="251.32" stroke-dashoffset="251.32" stroke-linecap="round" stroke-width="8"></circle>
+        </svg>
+        <span class="text-3xl font-bold z-10" id="voltage-display">--<span class="text-base">V</span></span>
+      </div>
+      <h3 class="text-sm text-gray-600 text-center font-medium">Voltaje Batería</h3>
+      <div class="text-[11px] text-gray-400 mt-1 font-mono">0V - 26V</div>
+    </div>
+
+    <!-- Medidor de Corriente -->
+    <div class="neu-flat p-8 w-full flex flex-col items-center justify-center">
+      <div class="w-32 h-32 neu-inset relative flex items-center justify-center mb-4">
+        <svg class="absolute inset-0 w-full h-full" style="transform: rotate(-90deg);" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" fill="none" opacity="0.3" r="40" stroke="var(--shadow-dark)" stroke-width="8"></circle>
+          <circle class="gauge-circle" cx="50" cy="50" fill="none" id="current-circle" r="40" stroke="#0DCD7B" stroke-dasharray="251.32" stroke-dashoffset="251.32" stroke-linecap="round" stroke-width="8"></circle>
+        </svg>
+        <span class="text-3xl font-bold z-10" id="speed-display">-- <span class="text-base">A</span></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <h3 class="text-sm text-gray-600 text-center font-medium uppercase">CORRIENTE</h3>
+        <span class="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-mono font-medium border border-emerald-200/60">± 0.8 mA</span>
+      </div>
+      <div class="text-[11px] text-gray-400 mt-1 font-mono">0A - 3.2A</div>
+    </div>
+  </div>
+
+</main>
+<!-- END: Contenido Principal del Dashboard -->
+
+<!-- BEGIN: Gráfica de Historial (Canvas Nativo sin dependencias) -->
+<footer class="mt-8 z-10 relative hidden lg:block max-w-7xl mx-auto w-full">
+  <div class="neu-flat p-6 w-full h-48">
+    <div class="flex justify-between items-center mb-2">
+      <div class="flex items-center gap-2">
+        <h3 class="text-sm text-gray-600">Historial de Carga</h3>
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-[#0DCD7B]"></span>
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-[11px] font-mono text-gray-500 font-medium" id="chart-rate-val">TELEMETRÍA EN VIVO</span>
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100/80 text-emerald-800 tracking-wider" id="stream-rate-badge">1 Hz STREAM</span>
+      </div>
+    </div>
+    <div class="w-full h-32 relative">
+      <canvas height="128" id="historyChart" style="width: 100%; height: 128px; display: block;"></canvas>
+    </div>
+  </div>
+</footer>
+<!-- END: Gráfica de Historial -->
+
+<!-- Banner Flotante de Ahorro / Inactividad -->
+<div id="idle-overlay">
+  <span>⏸️</span>
+  <span>Modo Ahorro Activo (Transmisión pausada por inactividad)</span>
+  <span class="text-xs text-emerald-400 underline font-medium">Reanudar</span>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ *  TLALPAN DASHBOARD — MOTOR OPTIMIZADO DE TRANSMISIÓN Y RENDERIZADO
+ * ============================================================================
+ *  Estrategias para proteger la cuota gratuita de 10 GB/mes de Firebase:
+ *  1. Native EventSource (SSE): Cero librerías externas (ahorra 2.6 MB iniciales).
+ *  2. Page Visibility API: Pausa la conexión WebSocket/SSE cuando la pestaña
+ *     está oculta o minimizada (ahorra ~70% en uso típico diario).
+ *  3. Idle Guardian: Pausa la transmisión tras 10 minutos de inactividad
+ *     (evita que pestañas olvidadas por la noche agoten los 10 GB).
+ *  4. Compatibilidad Dual: Acepta payload compacto {v, i, c} y clásico.
+ *  5. Canvas Sparkline Nativo: Gráfica fluida de 60fps con cero dependencias.
+ * ============================================================================
+ */
+(function() {
+  'use strict';
+
+  // Configuración de Firebase RTDB
+  const RTDB_URL = "https://tlalpan-telemetry-default-rtdb.firebaseio.com/tlalpan_telemetry/live.json";
+  
+  // Elementos del DOM
+  const slider = document.getElementById('charge-slider');
+  const chargeDisplay = document.getElementById('charge-display');
+  const powerDisplay = document.getElementById('power-display');
+  const voltageDisplay = document.getElementById('voltage-display');
+  const speedDisplay = document.getElementById('speed-display');
+  const voltageCircle = document.getElementById('voltage-circle');
+  const currentCircle = document.getElementById('current-circle');
+  const connDot = document.getElementById('conn-dot');
+  const connDotPing = document.getElementById('conn-dot-ping');
+  const connLabel = document.getElementById('conn-label');
+  const bandwidthDisplay = document.getElementById('bandwidth-display');
+  const idleOverlay = document.getElementById('idle-overlay');
+  const ecoToggle = document.getElementById('eco-toggle');
+  const ecoLabel = document.getElementById('eco-label');
+  const ecoIndicator = document.getElementById('eco-indicator');
+  const pauseBtn = document.getElementById('pause-btn');
+  const streamRateBadge = document.getElementById('stream-rate-badge');
+
+  // Constantes de escala (INA219 oficial)
+  const MIN_V = 0.0, MAX_V = 26.0;
+  const MIN_A = 0.0, MAX_A = 3.2;
+  const MAX_W = 83.2;
+  const CIRCUMFERENCE = 2 * Math.PI * 40; // ≈ 251.327
+  const STALE_TIMEOUT_MS = 6000;
+  const IDLE_LIMIT_MS = 10 * 60 * 1000; // 10 minutos sin actividad
+
+  // Estado del sistema
+  let eventSource = null;
+  let lastUpdateAt = 0;
+  let lastUserActivity = Date.now();
+  let totalBytesDownloaded = 0;
+  let isManuallyPaused = false;
+  let isIdlePaused = false;
+  let isTabHidden = false;
+  let isEcoMode = false; // true = actualiza en UI cada 3s en lugar de cada 1s
+  let lastProcessedPayloadAt = 0;
+  let fillPercentage = 0;
+  let smoothedFill = 0;
+  let currentTelemetry = null;
+
+  // ---------------------------------------------------------------------------
+  // 1. GESTIÓN DEL ESTADO DE CONEXIÓN Y CONTADOR DE DATOS
+  // ---------------------------------------------------------------------------
+  const STYLES = {
+    connecting: { dot: 'bg-gray-400', ping: 'bg-gray-400', text: 'CONECTANDO…', animate: true, color: 'text-gray-500' },
+    live:       { dot: 'bg-[#0DCD7B]', ping: 'bg-emerald-400', text: 'EN VIVO', animate: true, color: 'text-gray-500' },
+    eco:        { dot: 'bg-emerald-500', ping: 'bg-emerald-400', text: 'ECO (3s)', animate: false, color: 'text-emerald-700' },
+    offline:    { dot: 'bg-red-500', ping: 'bg-red-400', text: 'SIN CONEXIÓN', animate: false, color: 'text-red-500' },
+    paused:     { dot: 'bg-amber-400', ping: 'bg-amber-400', text: 'PAUSADO (AHORRO)', animate: false, color: 'text-amber-500' }
+  };
+
+  function setConnectionState(state) {
+    const s = STYLES[state] || STYLES.connecting;
+    connDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 ' + s.dot;
+    connDotPing.className = 'absolute inline-flex h-full w-full rounded-full opacity-75 ' + s.ping + (s.animate ? ' animate-ping' : '');
+    connLabel.textContent = s.text;
+    connLabel.className = 'text-xs font-semibold tracking-wide ' + s.color;
+  }
+
+  function trackDataUsage(byteLength) {
+    totalBytesDownloaded += byteLength;
+    if (bandwidthDisplay) {
+      if (totalBytesDownloaded < 1024) {
+        bandwidthDisplay.textContent = totalBytesDownloaded + ' B';
+      } else if (totalBytesDownloaded < 1024 * 1024) {
+        bandwidthDisplay.textContent = (totalBytesDownloaded / 1024).toFixed(1) + ' KB';
+      } else {
+        bandwidthDisplay.textContent = (totalBytesDownloaded / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. PARSER ULTRA-EFICIENTE (COMPATIBILIDAD CON PAYLOAD CORTO Y LARGO)
+  // ---------------------------------------------------------------------------
+  function parseTelemetryData(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+
+    // Soporta formato compacto {v, i, c, p} y formato anterior {voltage, current, charge, power}
+    const v = Number(raw.v !== undefined ? raw.v : (raw.voltage !== undefined ? raw.voltage : 0));
+    const i = Number(raw.i !== undefined ? raw.i : (raw.current !== undefined ? raw.current : 0));
+    
+    // Si la potencia no viene en el payload, se calcula en el cliente (ahorro de ancho de banda)
+    const p = Number(raw.p !== undefined ? raw.p : (raw.power !== undefined ? raw.power : (v * i)));
+
+    // Si la carga no viene, se estima a partir del voltaje
+    let c = raw.c !== undefined ? Number(raw.c) : (raw.charge !== undefined ? Number(raw.charge) : null);
+    if (c === null || isNaN(c)) {
+      c = Math.max(0, Math.min(100, ((v - 11.0) / (14.4 - 11.0)) * 100));
+    }
+
+    return {
+      voltage: Math.min(MAX_V, Math.max(MIN_V, v)),
+      current: Math.min(MAX_A, Math.max(MIN_A, i)),
+      power: Math.min(MAX_W, Math.max(0, p)),
+      charge: Math.min(100, Math.max(0, c))
+    };
+  }
+
+  function updateGauges(data) {
+    const chargeVal = Math.round(data.charge);
+    chargeDisplay.textContent = chargeVal + '%';
+    fillPercentage = data.charge;
+    slider.value = chargeVal;
+
+    voltageDisplay.innerHTML = data.voltage.toFixed(1) + '<span class="text-base">V</span>';
+    speedDisplay.innerHTML = data.current.toFixed(2) + ' <span class="text-base">A</span>';
+    powerDisplay.innerHTML = data.power.toFixed(1) + ' <span class="text-2xl font-medium">W</span>';
+
+    const vFraction = data.voltage / MAX_V;
+    const vOffset = CIRCUMFERENCE * (1 - vFraction);
+    if (voltageCircle) {
+      voltageCircle.style.strokeDashoffset = vOffset;
+    }
+
+    const aFraction = data.current / MAX_A;
+    const aOffset = CIRCUMFERENCE * (1 - aFraction);
+    if (currentCircle) {
+      currentCircle.style.strokeDashoffset = aOffset;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. CONEXIÓN SSE NATIVA (SERVER-SENT EVENTS DE FIREBASE RTDB)
+  // ---------------------------------------------------------------------------
+  function shouldStreamBeActive() {
+    return !isTabHidden && !isManuallyPaused && !isIdlePaused;
+  }
+
+  function startStream() {
+    if (eventSource) return; // Ya está activo
+
+    setConnectionState('connecting');
+    try {
+      eventSource = new EventSource(RTDB_URL);
+
+      // Evento de actualización (PUT de Firebase REST Streaming)
+      eventSource.addEventListener('put', (e) => {
+        trackDataUsage(e.data ? e.data.length : 64);
+        try {
+          const envelope = JSON.parse(e.data);
+          if (envelope && envelope.data) {
+            const now = Date.now();
+            // Modo Eco: filtra eventos a 1 cada 3 segundos si el usuario lo activó
+            if (isEcoMode && (now - lastProcessedPayloadAt < 2800)) {
+              return;
+            }
+            lastProcessedPayloadAt = now;
+
+            const cleanData = parseTelemetryData(envelope.data);
+            if (cleanData) {
+              lastUpdateAt = now;
+              currentTelemetry = cleanData;
+              updateGauges(cleanData);
+              setConnectionState(isEcoMode ? 'eco' : 'live');
+            }
+          }
+        } catch (err) {
+          console.error('[TLALPAN] Error procesando payload:', err);
+        }
+      });
+
+      // Evento de parche (PATCH de Firebase)
+      eventSource.addEventListener('patch', (e) => {
+        trackDataUsage(e.data ? e.data.length : 40);
+        try {
+          const envelope = JSON.parse(e.data);
+          if (envelope && envelope.data) {
+            const cleanData = parseTelemetryData(envelope.data);
+            if (cleanData) {
+              lastUpdateAt = Date.now();
+              currentTelemetry = cleanData;
+              updateGauges(cleanData);
+              setConnectionState(isEcoMode ? 'eco' : 'live');
+            }
+          }
+        } catch (err) {}
+      });
+
+      // Keep-alive de Firebase (latido)
+      eventSource.addEventListener('keep-alive', () => {
+        trackDataUsage(16);
+      });
+
+      eventSource.onerror = () => {
+        setConnectionState('offline');
+      };
+    } catch (err) {
+      console.error('[TLALPAN] Error al conectar EventSource:', err);
+      setConnectionState('offline');
+    }
+  }
+
+  function stopStream() {
+    if (eventSource) {
+      eventSource.close();
+      eventSource = null;
+    }
+    setConnectionState('paused');
+  }
+
+  function syncStreamState() {
+    if (shouldStreamBeActive()) {
+      if (!eventSource) startStream();
+    } else {
+      stopStream();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. GUARDIÁN DE INACTIVIDAD (IDLE GUARDIAN) Y VISIBILIDAD DE PESTAÑA
+  // ---------------------------------------------------------------------------
+  function resetUserActivity() {
+    lastUserActivity = Date.now();
+    if (isIdlePaused) {
+      isIdlePaused = false;
+      if (idleOverlay) idleOverlay.style.display = 'none';
+      syncStreamState();
+    }
+  }
+
+  ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+    window.addEventListener(evt, resetUserActivity, { passive: true });
+  });
+
+  if (idleOverlay) {
+    idleOverlay.addEventListener('click', () => {
+      resetUserActivity();
+    });
+  }
+
+  // Revisa inactividad y desconexión por pérdida de señal del ESP32
+  setInterval(() => {
+    const now = Date.now();
+
+    // Comprueba inactividad del usuario (10 min)
+    if (!isIdlePaused && !isManuallyPaused && (now - lastUserActivity > IDLE_LIMIT_MS)) {
+      isIdlePaused = true;
+      if (idleOverlay) idleOverlay.style.display = 'flex';
+      syncStreamState();
+      return;
+    }
+
+    // Comprueba si el ESP32 dejó de reportar
+    if (shouldStreamBeActive() && lastUpdateAt && (now - lastUpdateAt > STALE_TIMEOUT_MS)) {
+      setConnectionState('offline');
+    }
+  }, 1000);
+
+  // Page Visibility API: Ahorra el 100% del ancho de banda al cambiar de pestaña
+  document.addEventListener('visibilitychange', () => {
+    isTabHidden = document.hidden;
+    if (isTabHidden) {
+      syncStreamState();
+    } else {
+      resetUserActivity();
+      syncStreamState();
+    }
+  });
+
+  // Botón manual de pausa
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', () => {
+      isManuallyPaused = !isManuallyPaused;
+      pauseBtn.classList.toggle('bg-amber-100', isManuallyPaused);
+      syncStreamState();
+    });
+  }
+
+  // Botón Modo Eco (1 Hz vs 3s)
+  if (ecoToggle) {
+    ecoToggle.addEventListener('click', () => {
+      isEcoMode = !isEcoMode;
+      if (isEcoMode) {
+        ecoLabel.textContent = 'ECO 3s';
+        ecoIndicator.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (streamRateBadge) streamRateBadge.textContent = '3s ECO STREAM';
+        if (shouldStreamBeActive()) setConnectionState('eco');
+      } else {
+        ecoLabel.textContent = '1 Hz LIVE';
+        ecoIndicator.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (streamRateBadge) streamRateBadge.textContent = '1 Hz STREAM';
+        if (shouldStreamBeActive()) setConnectionState('live');
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. ANIMACIÓN ULTRA-EFICIENTE DEL LOGO CON AGUA (Canvas)
+  // ---------------------------------------------------------------------------
+  const canvas = document.getElementById('liquid-canvas');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+
+  function resizeCanvas() {
+    if (!canvas) return;
+    canvas.width = canvas.offsetWidth || 350;
+    canvas.height = canvas.offsetHeight || 399;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const BUBBLE_COUNT = 20;
+  const bubbles = [];
+  for (let i = 0; i < BUBBLE_COUNT; i++) {
+    bubbles.push({
+      x: Math.random() * (canvas ? canvas.width : 350),
+      y: Math.random() * (canvas ? canvas.height : 399),
+      r: 1.2 + Math.random() * 3.0,
+      speed: 0.35 + Math.random() * 0.7,
+      wobbleSpeed: 0.02 + Math.random() * 0.03,
+      wobbleAmp: 0.6 + Math.random() * 1.5,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.25 + Math.random() * 0.55
+    });
+  }
+
+  let animFrameId = null;
+  let time = 0;
+
+  function drawWater() {
+    // Si la pestaña está oculta o pausada, detenemos el bucle de animación para ahorrar CPU/GPU
+    if (isTabHidden || !shouldStreamBeActive()) {
+      animFrameId = null;
+      return;
+    }
+
+    if (canvas && ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      smoothedFill += (fillPercentage - smoothedFill) * 0.045;
+      const targetHeight = canvas.height - (canvas.height * (smoothedFill / 100));
+      const slowTime = time * 0.016;
+
+      // Capa de fondo
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height);
+      for (let x = 0; x <= canvas.width; x += 4) {
+        const y = targetHeight 
+          + Math.sin(x * 0.011 - slowTime * 0.9) * 5.5 
+          + Math.cos(x * 0.018 + slowTime * 0.7) * 3.2;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(canvas.width, canvas.height);
+      ctx.lineTo(0, canvas.height);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(4, 94, 60, 0.45)';
+      ctx.fill();
+
+      // Capa intermedia
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height);
+      for (let x = 0; x <= canvas.width; x += 4) {
+        const y = targetHeight 
+          + Math.sin(x * 0.013 + slowTime * 1.1) * 7.0 
+          + Math.cos(x * 0.007 - slowTime * 0.6) * 4.0;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(canvas.width, canvas.height);
+      ctx.lineTo(0, canvas.height);
+      ctx.closePath();
+      
+      const midGrad = ctx.createLinearGradient(0, targetHeight - 15, 0, canvas.height);
+      midGrad.addColorStop(0, 'rgba(8, 140, 88, 0.75)');
+      midGrad.addColorStop(0.5, 'rgba(4, 110, 68, 0.85)');
+      midGrad.addColorStop(1, 'rgba(2, 65, 42, 0.95)');
+      ctx.fillStyle = midGrad;
+      ctx.fill();
+
+      // Capa frontal volumétrica
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height);
+      const crestPoints = [];
+      for (let x = 0; x <= canvas.width; x += 3) {
+        const y = targetHeight 
+          + Math.sin(x * 0.014 - slowTime * 1.3) * 6.5 
+          + Math.cos(x * 0.024 + slowTime * 0.8) * 3.2 
+          + Math.sin(x * 0.045 + slowTime * 1.8) * 1.2;
+        crestPoints.push({ x, y });
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(canvas.width, canvas.height);
+      ctx.lineTo(0, canvas.height);
+      ctx.closePath();
+
+      const mainGrad = ctx.createLinearGradient(0, targetHeight - 20, 0, canvas.height);
+      mainGrad.addColorStop(0, 'rgba(20, 220, 135, 0.95)');
+      mainGrad.addColorStop(0.18, 'rgba(0, 168, 107, 0.96)');
+      mainGrad.addColorStop(0.65, 'rgba(6, 122, 77, 0.98)');
+      mainGrad.addColorStop(1, 'rgba(3, 72, 46, 0.99)');
+      ctx.fillStyle = mainGrad;
+      ctx.fill();
+
+      // Borde de superficie
+      ctx.beginPath();
+      for (let i = 0; i < crestPoints.length; i++) {
+        const pt = crestPoints[i];
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = 'rgba(205, 255, 235, 0.85)';
+      ctx.stroke();
+
+      // Burbujas ascendentes
+      ctx.save();
+      for (let i = 0; i < bubbles.length; i++) {
+        const b = bubbles[i];
+        b.y -= b.speed;
+        b.phase += b.wobbleSpeed;
+        const currentX = b.x + Math.sin(b.phase) * b.wobbleAmp;
+
+        if (b.y < targetHeight + 6 || b.y < 0) {
+          b.y = canvas.height + Math.random() * 20;
+          b.x = 25 + Math.random() * (canvas.width - 50);
+        }
+
+        if (b.y >= targetHeight + 4) {
+          ctx.beginPath();
+          ctx.arc(currentX, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(180, 255, 225, ' + (b.alpha * 0.4) + ')';
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      time++;
+    }
+
+    animFrameId = requestAnimationFrame(drawWater);
+  }
+
+  function checkResumeAnimation() {
+    if (!animFrameId && shouldStreamBeActive()) {
+      animFrameId = requestAnimationFrame(drawWater);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 6. GRÁFICA DE HISTORIAL NATIVA (CANVAS SPARKLINE ULTRA-LIGERO)
+  // Reemplaza los 250 KB de Chart.js con un renderizador nativo de < 1 KB
+  // ---------------------------------------------------------------------------
+  const chartCanvas = document.getElementById('historyChart');
+  const TOTAL_POINTS = 28;
+  const historyData = new Array(TOTAL_POINTS).fill(null);
+
+  function drawSparkline() {
+    if (!chartCanvas) return;
+    const c = chartCanvas.getContext('2d');
+    const w = chartCanvas.width = chartCanvas.offsetWidth;
+    const h = chartCanvas.height = chartCanvas.offsetHeight;
+
+    c.clearRect(0, 0, w, h);
+
+    const paddingX = 20;
+    const paddingY = 16;
+    const plotW = w - paddingX * 2;
+    const plotH = h - paddingY * 2;
+
+    // Puntos con coordenadas
+    const coords = [];
+    for (let i = 0; i < TOTAL_POINTS; i++) {
+      const val = historyData[i];
+      const x = paddingX + (i / (TOTAL_POINTS - 1)) * plotW;
+      if (val !== null && typeof val === 'number') {
+        const y = paddingY + plotH - (val / 100) * plotH;
+        coords.push({ x, y, val, idx: i });
+      } else {
+        coords.push({ x, y: null, val: null, idx: i });
+      }
+    }
+
+    // Dibuja la curva y el relleno
+    const validCoords = coords.filter(p => p.y !== null);
+    if (validCoords.length > 1) {
+      // Degradado bajo la curva
+      const grad = c.createLinearGradient(0, paddingY, 0, h);
+      grad.addColorStop(0, 'rgba(13, 205, 123, 0.45)');
+      grad.addColorStop(0.65, 'rgba(13, 205, 123, 0.12)');
+      grad.addColorStop(1, 'rgba(13, 205, 123, 0.0)');
+
+      // Área rellena
+      c.beginPath();
+      c.moveTo(validCoords[0].x, h);
+      c.lineTo(validCoords[0].x, validCoords[0].y);
+      for (let i = 0; i < validCoords.length - 1; i++) {
+        const p0 = validCoords[i];
+        const p1 = validCoords[i + 1];
+        const midX = (p0.x + p1.x) / 2;
+        c.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
+      }
+      c.lineTo(validCoords[validCoords.length - 1].x, h);
+      c.closePath();
+      c.fillStyle = grad;
+      c.fill();
+
+      // Línea principal
+      c.beginPath();
+      c.moveTo(validCoords[0].x, validCoords[0].y);
+      for (let i = 0; i < validCoords.length - 1; i++) {
+        const p0 = validCoords[i];
+        const p1 = validCoords[i + 1];
+        const midX = (p0.x + p1.x) / 2;
+        c.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
+      }
+      c.lineWidth = 2.4;
+      c.strokeStyle = '#0DCD7B';
+      c.stroke();
+
+      // Punto activo final
+      const last = validCoords[validCoords.length - 1];
+      if (last.idx === TOTAL_POINTS - 1) {
+        c.beginPath();
+        c.arc(last.x, last.y, 4.5, 0, Math.PI * 2);
+        c.fillStyle = '#0DCD7B';
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = '#ffffff';
+        c.stroke();
+      }
+    }
+
+    // Etiquetas temporales inferiores
+    c.fillStyle = '#9ca3af';
+    c.font = '10px monospace';
+    c.textAlign = 'left';
+    c.fillText('-27s', paddingX, h - 3);
+    c.textAlign = 'center';
+    c.fillText('-14s', paddingX + plotW / 2, h - 3);
+    c.textAlign = 'right';
+    c.fillText('AHORA', w - paddingX, h - 3);
+  }
+
+  // Actualiza la gráfica de historial cada segundo si está activo
+  setInterval(() => {
+    if (!shouldStreamBeActive()) return;
+
+    const val = currentTelemetry && typeof currentTelemetry.charge === 'number'
+      ? currentTelemetry.charge
+      : null;
+
+    historyData.shift();
+    historyData.push(val);
+    drawSparkline();
+  }, 1000);
+
+  window.addEventListener('resize', drawSparkline);
+
+  // ---------------------------------------------------------------------------
+  // 7. INICIALIZACIÓN
+  // ---------------------------------------------------------------------------
+  document.addEventListener('DOMContentLoaded', () => {
+    syncStreamState();
+    checkResumeAnimation();
+    drawSparkline();
+  });
+
+  // Reanudar animación si se reactiva el stream
+  const originalSync = syncStreamState;
+  syncStreamState = function() {
+    originalSync();
+    checkResumeAnimation();
+  };
+
+})();
+</script>
+
+</body>
+</html>

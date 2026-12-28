@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tlalpan Energy Dashboard — Demo Simulada</title>
+
+<style>
+  :root {
+    --bg-color: #f2efe7;
+    --shadow-light: #ffffff;
+    --shadow-dark: #d5cfc1;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: var(--bg-color);
+    color: #333;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+  }
+  @media (min-width: 768px) {
+    body { padding: 2rem; }
+  }
+
+  /* Utilidades de Disposición y Flexbox */
+  .flex { display: flex; }
+  .inline-flex { display: inline-flex; }
+  .flex-1 { flex: 1 1 0%; }
+  .flex-col { flex-direction: column; }
+  .flex-wrap { flex-wrap: wrap; }
+  .items-center { align-items: center; }
+  .items-end { align-items: flex-end; }
+  .justify-between { justify-content: space-between; }
+  .justify-center { justify-content: center; }
+  .grid { display: grid; }
+  .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  .order-1 { order: 1; }
+  .order-2 { order: 2; }
+  .order-3 { order: 3; }
+  @media (min-width: 1024px) {
+    .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lg\:block { display: block; }
+    .lg\:order-1 { order: 1; }
+    .lg\:order-2 { order: 2; }
+  }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+  .z-0 { z-index: 0; }
+  .z-10 { z-index: 10; }
+  .w-full { width: 100%; }
+  .h-full { height: 100%; }
+  .w-2 { width: 0.5rem; }
+  .h-2 { height: 0.5rem; }
+  .w-2\.5 { width: 0.625rem; }
+  .h-2\.5 { height: 0.625rem; }
+  .w-8 { width: 2rem; }
+  .h-8 { height: 2rem; }
+  .w-32 { width: 8rem; }
+  .h-32 { height: 8rem; }
+  .h-48 { height: 12rem; }
+  .max-w-7xl { max-width: 80rem; }
+  .mx-auto { margin-left: auto; margin-right: auto; }
+  .mb-1 { margin-bottom: 0.25rem; }
+  .mb-2 { margin-bottom: 0.5rem; }
+  .mb-4 { margin-bottom: 1rem; }
+  .mb-6 { margin-bottom: 1.5rem; }
+  .mt-1 { margin-top: 0.25rem; }
+  .mt-2 { margin-top: 0.5rem; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-6 { margin-top: 1.5rem; }
+  .mt-8 { margin-top: 2rem; }
+  .p-2 { padding: 0.5rem; }
+  .p-4 { padding: 1rem; }
+  .p-6 { padding: 1.5rem; }
+  .p-8 { padding: 2rem; }
+  .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+  .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+  .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .gap-1\.5 { gap: 0.375rem; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-3 { gap: 0.75rem; }
+  .gap-6 { gap: 1.5rem; }
+  .gap-8 { gap: 2rem; }
+  .rounded { border-radius: 0.25rem; }
+  .rounded-full { border-radius: 9999px; }
+  .overflow-hidden { overflow: hidden; }
+  .pointer-events-auto { pointer-events: auto; }
+
+  /* Tipografía */
+  .text-\[10px\] { font-size: 10px; line-height: 14px; }
+  .text-\[11px\] { font-size: 11px; line-height: 16px; }
+  .text-xs { font-size: 0.75rem; line-height: 1rem; }
+  .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+  .text-base { font-size: 1rem; line-height: 1.5rem; }
+  .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+  .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+  .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+  .text-5xl { font-size: 3rem; line-height: 1; }
+  @media (min-width: 768px) {
+    .md\:text-base { font-size: 1rem; line-height: 1.5rem; }
+    .md\:text-6xl { font-size: 3.75rem; line-height: 1; }
+  }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .font-bold { font-weight: 700; }
+  .font-black { font-weight: 900; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .tracking-wide { letter-spacing: 0.025em; }
+  .tracking-wider { letter-spacing: 0.05em; }
+  .tracking-widest { letter-spacing: 0.1em; }
+  .tracking-\[0\.25em\] { letter-spacing: 0.25em; }
+  .uppercase { text-transform: uppercase; }
+  .text-center { text-align: center; }
+
+  /* Paleta de Colores */
+  .text-gray-400 { color: #9ca3af; }
+  .text-gray-500 { color: #6b7280; }
+  .text-gray-600 { color: #4b5563; }
+  .text-emerald-700 { color: #047857; }
+  .text-emerald-800 { color: #065f46; }
+  .text-amber-600 { color: #d97706; }
+  .text-maroon { color: #7a2c41; }
+  .text-maroon\/80 { color: rgba(122, 44, 65, 0.8); }
+  .text-\[\#80505b\] { color: #80505b; }
+  .accent-green { color: #0DCD7B; }
+
+  .bg-amber-100 { background-color: #fef3c7; }
+  .bg-amber-400 { background-color: #fbbf24; }
+  .bg-emerald-100 { background-color: #d1fae5; }
+  .bg-emerald-100\/80 { background-color: rgba(209, 250, 229, 0.8); }
+  .bg-emerald-400 { background-color: #34d399; }
+  .bg-emerald-50 { background-color: #ecfdf5; }
+  .bg-emerald-500 { background-color: #10b981; }
+  .bg-\[\#0DCD7B\] { background-color: #0DCD7B; }
+  .bg-black\/5 { background-color: rgba(0, 0, 0, 0.05); }
+
+  .border { border-width: 1px; border-style: solid; }
+  .border-emerald-200\/60 { border-color: rgba(167, 243, 208, 0.6); }
+  .opacity-75 { opacity: 0.75; }
+
+  /* Animación de pulso */
+  @keyframes ping {
+    75%, 100% {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+  .animate-ping {
+    animation: ping 1.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* Estilos Neumórficos */
+  .neu-flat {
+    background: var(--bg-color);
+    box-shadow: 8px 8px 16px var(--shadow-dark),
+               -8px -8px 16px var(--shadow-light);
+    border-radius: 16px;
+  }
+  .neu-inset {
+    background: var(--bg-color);
+    box-shadow: inset 4px 4px 8px var(--shadow-dark),
+                inset -4px -4px 8px var(--shadow-light);
+    border-radius: 9999px;
+  }
+
+  /* Contenedor y Máscara de Logo */
+  .logo-container {
+    position: relative;
+    width: min(350px, 78vw);
+    aspect-ratio: 350 / 399;
+    margin: 0 auto;
+    overflow: hidden;
+    mask-image: url('./logo-tlalpan.png');
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-image: url('./logo-tlalpan.png');
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+  }
+  .logo-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('./logo-tlalpan.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    pointer-events: none;
+    z-index: 10;
+    mix-blend-mode: multiply;
+    opacity: 0.88;
+  }
+  .liquid-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+  }
+  .gauge-circle {
+    transition: stroke-dashoffset 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Slider Personalizado Interactivo */
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 24px;
+    width: 24px;
+    border-radius: 50%;
+    background: #0DCD7B;
+    cursor: grab;
+    margin-top: -10px;
+    box-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+    transition: transform 0.15s ease;
+  }
+  input[type=range]::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    transform: scale(1.12);
+  }
+  input[type=range]::-moz-range-thumb {
+    height: 24px;
+    width: 24px;
+    border: none;
+    border-radius: 50%;
+    background: #0DCD7B;
+    cursor: grab;
+    box-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 4px;
+    background: var(--shadow-dark);
+    border-radius: 2px;
+  }
+  input[type=range]::-moz-range-track {
+    width: 100%;
+    height: 4px;
+    background: var(--shadow-dark);
+    border-radius: 2px;
+  }
+
+  button.neu-btn, a.neu-btn {
+    border: none;
+    cursor: pointer;
+    outline: none;
+    text-decoration: none;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
+  }
+  button.neu-btn:active, a.neu-btn:active {
+    box-shadow: inset 3px 3px 6px var(--shadow-dark),
+                inset -3px -3px 6px var(--shadow-light);
+  }
+  button.neu-btn.active-pill {
+    box-shadow: inset 3px 3px 6px var(--shadow-dark),
+                inset -3px -3px 6px var(--shadow-light);
+    color: #065f46;
+  }
+
+  .sim-note {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .sim-note { display: flex; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- BEGIN: Barra Superior / Encabezado -->
+<header class="flex flex-wrap justify-between items-center gap-3 z-10 relative mb-6 max-w-7xl mx-auto w-full">
+  <!-- Estado de Simulación -->
+  <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 px-3 py-1.5 neu-flat rounded-full" id="conn-badge">
+      <span class="relative flex h-2.5 w-2.5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" id="conn-dot-ping"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#0DCD7B]" id="conn-dot"></span>
+      </span>
+      <span class="text-xs font-semibold tracking-wide text-emerald-700" id="conn-label">SIMULACIÓN · LLENANDO</span>
+    </div>
+
+    <div class="sim-note items-center gap-1.5 px-3 py-1.5 neu-flat rounded-full text-xs font-mono text-gray-500" title="Simulación de flujo INA219 + XIAO ESP32-C6">
+      <span id="phase-display">Fase: Carga rápida</span>
+      <span class="text-[10px] text-gray-400 font-sans">(Demo interactiva)</span>
+    </div>
+  </div>
+
+  <!-- Controles de la Simulación -->
+  <div class="flex items-center gap-2">
+    <!-- Alternar Auto-Llenado / Manual -->
+    <button class="px-3 py-1.5 neu-flat neu-btn rounded-full text-xs font-semibold text-gray-600 flex items-center gap-1.5" id="mode-btn" title="Alternar llenado automático o control manual con slider">
+      <span class="w-2 h-2 rounded-full bg-emerald-500" id="mode-indicator"></span>
+      <span id="mode-label">AUTO-LLENADO</span>
+    </button>
+
+    <!-- Velocidad de llenado -->
+    <button class="px-3 py-1.5 neu-flat neu-btn rounded-full text-xs font-mono font-semibold text-gray-600" id="speed-btn" title="Cambiar velocidad de llenado">1×</button>
+
+    <!-- Reiniciar desde 0% -->
+    <button class="px-3 py-1.5 neu-flat neu-btn rounded-full text-xs font-semibold text-gray-600" id="reset-btn" title="Reiniciar llenado desde 0%">↺ 0%</button>
+
+    <!-- Botón Pausa / Reanudar -->
+    <button class="p-2 neu-flat neu-btn rounded-full relative flex items-center justify-center" id="pause-btn" title="Pausar o reanudar simulación" aria-label="Pausar o reanudar">
+      <svg class="text-gray-600" fill="currentColor" id="pause-icon" viewBox="0 0 20 20" style="width:16px;height:16px;">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+      </svg>
+    </button>
+  </div>
+</header>
+<!-- END: Barra Superior / Encabezado -->
+
+<!-- BEGIN: Contenido Principal del Dashboard -->
+<main class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center relative z-10 max-w-7xl mx-auto w-full">
+
+  <!-- Columna Izquierda: Controles & Estadísticas -->
+  <div class="flex flex-col gap-6 w-full order-2 lg:order-1">
+    <!-- Tarjeta Carga Actual -->
+    <div class="neu-flat p-8 pointer-events-auto w-full">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-base text-gray-600">Carga Actual</h3>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tracking-wider" id="charge-status-pill">DEMO</span>
+      </div>
+      <div class="flex items-end justify-between gap-2 mb-6">
+        <span class="text-5xl font-bold" id="charge-display">0%</span>
+        <span class="text-[11px] font-mono text-gray-400" id="slider-hint">Arrastra para probar</span>
+      </div>
+      <!-- Slider Interactivo -->
+      <div class="mt-4">
+        <input class="w-full" id="charge-slider" max="100" min="0" step="0.5" type="range" value="0" aria-label="Nivel de carga simulada"/>
+      </div>
+    </div>
+
+    <!-- Tarjeta Potencia Generada -->
+    <div class="neu-flat p-8 w-full">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-base text-gray-600">Potencia Generada</h3>
+        <span class="text-[11px] font-mono text-gray-400 bg-black/5 px-2 py-0.5 rounded">0W - 83.2W</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-8 h-8 accent-green" fill="currentColor" viewBox="0 0 20 20" style="width:32px;height:32px;">
+          <path clip-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" fill-rule="evenodd"></path>
+        </svg>
+        <span class="text-5xl font-bold" id="power-display">0.0 <span class="text-2xl font-medium">W</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna Central: Logo Animado con Agua & Títulos -->
+  <div class="flex flex-col items-center justify-center z-0 order-1 lg:order-2">
+    <div class="logo-container pointer-events-auto">
+      <canvas class="liquid-canvas" height="399" id="liquid-canvas" width="350"></canvas>
+      <div class="logo-overlay"></div>
+    </div>
+    <div class="text-center mt-6">
+      <h2 class="text-sm md:text-base font-semibold tracking-widest text-maroon/80 uppercase">LABORATORIOS EDUCATIVOS</h2>
+      <div class="text-[11px] uppercase tracking-[0.25em] font-semibold text-[#80505b] mb-1">SUBDIRECCIÓN DE CIENCIA Y TECNOLOGÍA</div>
+      <h1 class="text-4xl md:text-6xl font-black text-maroon tracking-wider mt-2">TLALPAN</h1>
+    </div>
+  </div>
+
+  <!-- Columna Derecha: Indicadores Circulares (Gauges) -->
+  <div class="flex flex-col gap-6 w-full order-3">
+    <!-- Medidor de Voltaje -->
+    <div class="neu-flat p-8 w-full flex flex-col items-center justify-center">
+      <div class="w-32 h-32 neu-inset relative flex items-center justify-center mb-4">
+        <svg class="absolute inset-0 w-full h-full" style="transform: rotate(-90deg);" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" fill="none" opacity="0.3" r="40" stroke="var(--shadow-dark)" stroke-width="8"></circle>
+          <circle class="gauge-circle" cx="50" cy="50" fill="none" id="voltage-circle" r="40" stroke="#0DCD7B" stroke-dasharray="251.32" stroke-dashoffset="251.32" stroke-linecap="round" stroke-width="8"></circle>
+        </svg>
+        <span class="text-3xl font-bold z-10" id="voltage-display">11.0<span class="text-base">V</span></span>
+      </div>
+      <h3 class="text-sm text-gray-600 text-center font-medium">Voltaje Batería</h3>
+      <div class="text-[11px] text-gray-400 mt-1 font-mono">0V - 26V</div>
+    </div>
+
+    <!-- Medidor de Corriente -->
+    <div class="neu-flat p-8 w-full flex flex-col items-center justify-center">
+      <div class="w-32 h-32 neu-inset relative flex items-center justify-center mb-4">
+        <svg class="absolute inset-0 w-full h-full" style="transform: rotate(-90deg);" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" fill="none" opacity="0.3" r="40" stroke="var(--shadow-dark)" stroke-width="8"></circle>
+          <circle class="gauge-circle" cx="50" cy="50" fill="none" id="current-circle" r="40" stroke="#0DCD7B" stroke-dasharray="251.32" stroke-dashoffset="251.32" stroke-linecap="round" stroke-width="8"></circle>
+        </svg>
+        <span class="text-3xl font-bold z-10" id="speed-display">0.00 <span class="text-base">A</span></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <h3 class="text-sm text-gray-600 text-center font-medium uppercase">CORRIENTE</h3>
+        <span class="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-mono font-medium border border-emerald-200/60">± 0.8 mA</span>
+      </div>
+      <div class="text-[11px] text-gray-400 mt-1 font-mono">0A - 3.2A</div>
+    </div>
+  </div>
+
+</main>
+<!-- END: Contenido Principal del Dashboard -->
+
+<!-- BEGIN: Gráfica de Historial (Canvas Nativo sin dependencias) -->
+<footer class="mt-8 z-10 relative max-w-7xl mx-auto w-full">
+  <div class="neu-flat p-6 w-full h-48">
+    <div class="flex justify-between items-center mb-2">
+      <div class="flex items-center gap-2">
+        <h3 class="text-sm text-gray-600">Historial de Carga</h3>
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-[#0DCD7B]"></span>
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-[11px] font-mono text-gray-500 font-medium" id="chart-rate-val">SIMULACIÓN INA219</span>
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100/80 text-emerald-800 tracking-wider" id="stream-rate-badge">DEMO 60 FPS</span>
+      </div>
+    </div>
+    <div class="w-full h-32 relative">
+      <canvas height="128" id="historyChart" style="width: 100%; height: 128px; display: block;"></canvas>
+    </div>
+  </div>
+</footer>
+<!-- END: Gráfica de Historial -->
+
+<script>
+/**
+ * ============================================================================
+ *  TLALPAN ENERGY DASHBOARD — MODO SIMULACIÓN INTERACTIVA
+ * ============================================================================
+ *  Simula en tiempo real el llenado energético de una batería (11.0V -> 14.4V)
+ *  generado por un bicigenerador / estación solar medida con INA219 + XIAO C6:
+ *   - El líquido sube suavemente de 0% a 100% con 3 capas de olas y burbujas.
+ *   - Curva realista de voltaje, corriente (bulk -> absorción -> flotación) y W.
+ *   - Control manual instantáneo con el slider, selector de velocidad y pausa.
+ * ============================================================================
+ */
+(function() {
+  'use strict';
+
+  const slider = document.getElementById('charge-slider');
+  const chargeDisplay = document.getElementById('charge-display');
+  const chargePill = document.getElementById('charge-status-pill');
+  const powerDisplay = document.getElementById('power-display');
+  const voltageDisplay = document.getElementById('voltage-display');
+  const speedDisplay = document.getElementById('speed-display');
+  const voltageCircle = document.getElementById('voltage-circle');
+  const currentCircle = document.getElementById('current-circle');
+  const connDot = document.getElementById('conn-dot');
+  const connDotPing = document.getElementById('conn-dot-ping');
+  const connLabel = document.getElementById('conn-label');
+  const phaseDisplay = document.getElementById('phase-display');
+  const modeBtn = document.getElementById('mode-btn');
+  const modeLabel = document.getElementById('mode-label');
+  const modeIndicator = document.getElementById('mode-indicator');
+  const speedBtn = document.getElementById('speed-btn');
+  const resetBtn = document.getElementById('reset-btn');
+  const pauseBtn = document.getElementById('pause-btn');
+  const pauseIcon = document.getElementById('pause-icon');
+
+  const MIN_V = 0.0, MAX_V = 26.0;
+  const MIN_A = 0.0, MAX_A = 3.2;
+  const MAX_W = 83.2;
+  const BATT_MIN_V = 11.0, BATT_MAX_V = 14.4;
+  const CIRCUMFERENCE = 2 * Math.PI * 40;
+
+  const SPEEDS = [1, 2, 3];
+  let speedIdx = 0;
+  let isAutoMode = true;
+  let isPaused = false;
+  let isTabHidden = false;
+
+  // Estado de la simulación de llenado (permite ?fill=65 opcional para iniciar en un nivel)
+  const qFill = parseFloat(new URLSearchParams(location.search).get('fill'));
+  const startFill = (!isNaN(qFill) && qFill >= 0 && qFill <= 100) ? qFill : 4;
+  let simPhase = 'filling'; // 'filling' | 'hold' | 'draining'
+  let holdTimer = 0;
+  let fillPercentage = startFill;
+  let smoothedFill = startFill;
+  let simClock = 0;
+  let currentTelemetry = { voltage: 11.1, current: 1.8, power: 20.0, charge: startFill };
+
+  const ICON_PAUSE = '<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>';
+  const ICON_PLAY  = '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>';
+
+  function setStatusBadge(mode) {
+    const map = {
+      filling:  { dot: 'bg-[#0DCD7B]', ping: 'bg-emerald-400', text: 'SIMULACIÓN · LLENANDO', animate: true, color: 'text-emerald-700', pill: 'LLENANDO' },
+      full:     { dot: 'bg-[#0DCD7B]', ping: 'bg-emerald-400', text: 'SIMULACIÓN · 100% LLENO', animate: true, color: 'text-emerald-800', pill: 'COMPLETA' },
+      draining: { dot: 'bg-emerald-500', ping: 'bg-emerald-400', text: 'REINICIANDO CICLO…', animate: false, color: 'text-gray-500', pill: 'CICLO' },
+      manual:   { dot: 'bg-emerald-500', ping: 'bg-emerald-400', text: 'CONTROL MANUAL', animate: false, color: 'text-emerald-700', pill: 'MANUAL' },
+      paused:   { dot: 'bg-amber-400', ping: 'bg-amber-400', text: 'SIMULACIÓN PAUSADA', animate: false, color: 'text-amber-600', pill: 'PAUSA' }
+    };
+    const st = map[mode] || map.filling;
+    connDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 ' + st.dot;
+    connDotPing.className = 'absolute inline-flex h-full w-full rounded-full opacity-75 ' + st.ping + (st.animate ? ' animate-ping' : '');
+    connLabel.textContent = st.text;
+    connLabel.className = 'text-xs font-semibold tracking-wide ' + st.color;
+    if (chargePill) chargePill.textContent = st.pill;
+  }
+
+  // Modelo eléctrico realista (curva de carga de batería 12V medida con INA219)
+  function computeTelemetry(chargePct, t, activeFlow) {
+    const pct = Math.max(0, Math.min(100, chargePct));
+    const frac = pct / 100;
+    const rippleV = Math.sin(t * 2.1) * 0.04 + Math.cos(t * 0.85) * 0.03;
+    const rippleA = Math.sin(t * 1.7 + 0.6) * 0.07 + Math.cos(t * 3.1) * 0.04;
+
+    // Voltaje progresivo 11.0V -> 14.4V con curva suave tipo LiFePO4 / SLA
+    const vCurve = BATT_MIN_V + (BATT_MAX_V - BATT_MIN_V) * Math.pow(frac, 0.82);
+    const voltage = Math.min(MAX_V, Math.max(MIN_V, vCurve + rippleV));
+
+    // Corriente: alta en carga rápida (0-78%), decrece suavemente en absorción (78-98%), flotación al 100%
+    let baseA = 0;
+    let phaseLabel = 'Fase: Carga rápida (Bulk)';
+    if (activeFlow === 'draining') {
+      baseA = 0.15;
+      phaseLabel = 'Fase: Descarga / Reinicio';
+    } else if (pct >= 99.2) {
+      baseA = 0.18;
+      phaseLabel = 'Fase: Flotación (100%)';
+    } else if (pct > 78) {
+      const k = (pct - 78) / 22;
+      baseA = 2.65 * (1 - k * 0.82);
+      phaseLabel = 'Fase: Absorción';
+    } else {
+      // Rampa inicial suave de pedaleo/generación hasta ~2.65A
+      baseA = 1.35 + 1.30 * Math.sin(Math.min(1, frac / 0.78) * Math.PI * 0.65);
+    }
+
+    const current = Math.min(MAX_A, Math.max(MIN_A, baseA + rippleA));
+    const power = Math.min(MAX_W, Math.max(0, voltage * current));
+
+    if (phaseDisplay) phaseDisplay.textContent = phaseLabel;
+    return { voltage, current, power, charge: pct };
+  }
+
+  function updateGauges(data) {
+    const chargeVal = Math.round(data.charge);
+    chargeDisplay.textContent = chargeVal + '%';
+    slider.value = data.charge.toFixed(1);
+
+    voltageDisplay.innerHTML = data.voltage.toFixed(1) + '<span class="text-base">V</span>';
+    speedDisplay.innerHTML = data.current.toFixed(2) + ' <span class="text-base">A</span>';
+    powerDisplay.innerHTML = data.power.toFixed(1) + ' <span class="text-2xl font-medium">W</span>';
+
+    if (voltageCircle) {
+      voltageCircle.style.strokeDashoffset = CIRCUMFERENCE * (1 - data.voltage / MAX_V);
+    }
+    if (currentCircle) {
+      currentCircle.style.strokeDashoffset = CIRCUMFERENCE * (1 - data.current / MAX_A);
+    }
+  }
+
+  // Controles interactivos
+  slider.addEventListener('input', () => {
+    isAutoMode = false;
+    isPaused = false;
+    pauseIcon.innerHTML = ICON_PAUSE;
+    pauseBtn.classList.remove('bg-amber-100');
+    modeLabel.textContent = 'MANUAL';
+    modeIndicator.className = 'w-2 h-2 rounded-full bg-amber-400';
+    fillPercentage = parseFloat(slider.value) || 0;
+    setStatusBadge('manual');
+    currentTelemetry = computeTelemetry(fillPercentage, simClock, 'manual');
+    updateGauges(currentTelemetry);
+  });
+
+  modeBtn.addEventListener('click', () => {
+    isAutoMode = !isAutoMode;
+    if (isAutoMode) {
+      modeLabel.textContent = 'AUTO-LLENADO';
+      modeIndicator.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      if (fillPercentage >= 99.5) {
+        fillPercentage = 0;
+        simPhase = 'filling';
+      }
+      setStatusBadge(isPaused ? 'paused' : (simPhase === 'hold' ? 'full' : simPhase));
+    } else {
+      modeLabel.textContent = 'MANUAL';
+      modeIndicator.className = 'w-2 h-2 rounded-full bg-amber-400';
+      setStatusBadge(isPaused ? 'paused' : 'manual');
+    }
+  });
+
+  speedBtn.addEventListener('click', () => {
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    speedBtn.textContent = SPEEDS[speedIdx] + '×';
+  });
+
+  resetBtn.addEventListener('click', () => {
+    isAutoMode = true;
+    isPaused = false;
+    pauseIcon.innerHTML = ICON_PAUSE;
+    pauseBtn.classList.remove('bg-amber-100');
+    modeLabel.textContent = 'AUTO-LLENADO';
+    modeIndicator.className = 'w-2 h-2 rounded-full bg-emerald-500';
+    fillPercentage = 0;
+    smoothedFill = 0;
+    simPhase = 'filling';
+    holdTimer = 0;
+    setStatusBadge('filling');
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    isPaused = !isPaused;
+    pauseBtn.classList.toggle('bg-amber-100', isPaused);
+    pauseIcon.innerHTML = isPaused ? ICON_PLAY : ICON_PAUSE;
+    if (isPaused) {
+      setStatusBadge('paused');
+    } else {
+      setStatusBadge(isAutoMode ? (simPhase === 'hold' ? 'full' : simPhase) : 'manual');
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    isTabHidden = document.hidden;
+    if (!isTabHidden) lastFrameTs = performance.now();
+  });
+
+  // ---------------------------------------------------------------------------
+  // ANIMACIÓN DEL LOGO CON LÍQUIDO EN LLENADO PROGRESIVO (Canvas 60fps)
+  // ---------------------------------------------------------------------------
+  const canvas = document.getElementById('liquid-canvas');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+
+  function resizeCanvas() {
+    if (!canvas) return;
+    canvas.width = canvas.offsetWidth || 350;
+    canvas.height = canvas.offsetHeight || 399;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const BUBBLE_COUNT = 26;
+  const bubbles = [];
+  for (let i = 0; i < BUBBLE_COUNT; i++) {
+    bubbles.push({
+      x: Math.random() * (canvas ? canvas.width : 350),
+      y: Math.random() * (canvas ? canvas.height : 399),
+      r: 1.2 + Math.random() * 3.2,
+      speed: 0.4 + Math.random() * 0.85,
+      wobbleSpeed: 0.02 + Math.random() * 0.03,
+      wobbleAmp: 0.6 + Math.random() * 1.6,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.25 + Math.random() * 0.55
+    });
+  }
+
+  let time = 0;
+  let lastFrameTs = performance.now();
+  let lastUiUpdateTs = 0;
+
+  function stepSimulation(dt) {
+    if (isPaused) return;
+    const mult = SPEEDS[speedIdx];
+    simClock += dt * mult;
+
+    if (isAutoMode) {
+      if (simPhase === 'filling') {
+        // Llena de 0% a 100% en ~14 segundos a velocidad 1× con leve pulsación orgánica
+        const rate = (7.2 + Math.sin(simClock * 1.5) * 1.1) * mult;
+        fillPercentage += rate * dt;
+        if (fillPercentage >= 100) {
+          fillPercentage = 100;
+          simPhase = 'hold';
+          holdTimer = 0;
+          setStatusBadge('full');
+        }
+      } else if (simPhase === 'hold') {
+        holdTimer += dt * mult;
+        if (holdTimer >= 3.2) {
+          simPhase = 'draining';
+          setStatusBadge('draining');
+        }
+      } else if (simPhase === 'draining') {
+        // Vaciado suave y rápido para volver a iniciar el ciclo de llenado
+        fillPercentage -= 42 * mult * dt;
+        if (fillPercentage <= 4) {
+          fillPercentage = 4;
+          simPhase = 'filling';
+          setStatusBadge('filling');
+        }
+      }
+    }
+  }
+
+  function drawWater(now) {
+    const dt = Math.min(0.1, (now - lastFrameTs) / 1000);
+    lastFrameTs = now;
+
+    if (!isTabHidden) {
+      stepSimulation(dt);
+
+      if (now - lastUiUpdateTs >= 120) {
+        lastUiUpdateTs = now;
+        currentTelemetry = computeTelemetry(fillPercentage, simClock, isAutoMode ? simPhase : 'manual');
+        updateGauges(currentTelemetry);
+      }
+
+      if (canvas && ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        smoothedFill += (fillPercentage - smoothedFill) * 0.08;
+        const targetHeight = canvas.height - (canvas.height * (smoothedFill / 100));
+        const slowTime = time * 0.018;
+        // Olas ligeramente más vivas mientras está llenando
+        const waveBoost = (!isPaused && isAutoMode && simPhase === 'filling') ? 1.15 : 0.9;
+
+        // Capa de fondo
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height);
+        for (let x = 0; x <= canvas.width; x += 4) {
+          const y = targetHeight
+            + (Math.sin(x * 0.011 - slowTime * 0.9) * 5.5
+            + Math.cos(x * 0.018 + slowTime * 0.7) * 3.2) * waveBoost;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(canvas.width, canvas.height);
+        ctx.lineTo(0, canvas.height);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(4, 94, 60, 0.45)';
+        ctx.fill();
+
+        // Capa intermedia
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height);
+        for (let x = 0; x <= canvas.width; x += 4) {
+          const y = targetHeight
+            + (Math.sin(x * 0.013 + slowTime * 1.1) * 7.0
+            + Math.cos(x * 0.007 - slowTime * 0.6) * 4.0) * waveBoost;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(canvas.width, canvas.height);
+        ctx.lineTo(0, canvas.height);
+        ctx.closePath();
+
+        const midGrad = ctx.createLinearGradient(0, targetHeight - 15, 0, canvas.height);
+        midGrad.addColorStop(0, 'rgba(8, 140, 88, 0.75)');
+        midGrad.addColorStop(0.5, 'rgba(4, 110, 68, 0.85)');
+        midGrad.addColorStop(1, 'rgba(2, 65, 42, 0.95)');
+        ctx.fillStyle = midGrad;
+        ctx.fill();
+
+        // Capa frontal volumétrica
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height);
+        const crestPoints = [];
+        for (let x = 0; x <= canvas.width; x += 3) {
+          const y = targetHeight
+            + (Math.sin(x * 0.014 - slowTime * 1.3) * 6.5
+            + Math.cos(x * 0.024 + slowTime * 0.8) * 3.2
+            + Math.sin(x * 0.045 + slowTime * 1.8) * 1.2) * waveBoost;
+          crestPoints.push({ x, y });
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(canvas.width, canvas.height);
+        ctx.lineTo(0, canvas.height);
+        ctx.closePath();
+
+        const mainGrad = ctx.createLinearGradient(0, targetHeight - 20, 0, canvas.height);
+        mainGrad.addColorStop(0, 'rgba(20, 220, 135, 0.95)');
+        mainGrad.addColorStop(0.18, 'rgba(0, 168, 107, 0.96)');
+        mainGrad.addColorStop(0.65, 'rgba(6, 122, 77, 0.98)');
+        mainGrad.addColorStop(1, 'rgba(3, 72, 46, 0.99)');
+        ctx.fillStyle = mainGrad;
+        ctx.fill();
+
+        // Borde luminoso de superficie
+        ctx.beginPath();
+        for (let i = 0; i < crestPoints.length; i++) {
+          const pt = crestPoints[i];
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = 'rgba(205, 255, 235, 0.88)';
+        ctx.stroke();
+
+        // Burbujas ascendentes
+        ctx.save();
+        for (let i = 0; i < bubbles.length; i++) {
+          const b = bubbles[i];
+          if (!isPaused) {
+            b.y -= b.speed * (0.7 + SPEEDS[speedIdx] * 0.3);
+            b.phase += b.wobbleSpeed;
+          }
+          const currentX = b.x + Math.sin(b.phase) * b.wobbleAmp;
+
+          if (b.y < targetHeight + 6 || b.y < 0) {
+            b.y = canvas.height + Math.random() * 20;
+            b.x = 25 + Math.random() * (canvas.width - 50);
+          }
+
+          if (b.y >= targetHeight + 4) {
+            ctx.beginPath();
+            ctx.arc(currentX, b.y, b.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(180, 255, 225, ' + (b.alpha * 0.45) + ')';
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        if (!isPaused) time++;
+      }
+    }
+
+    requestAnimationFrame(drawWater);
+  }
+
+  // ---------------------------------------------------------------------------
+  // GRÁFICA DE HISTORIAL NATIVA (Canvas Sparkline)
+  // ---------------------------------------------------------------------------
+  const chartCanvas = document.getElementById('historyChart');
+  const TOTAL_POINTS = 28;
+  const historyData = new Array(TOTAL_POINTS).fill(null);
+  // Pre-pobla una curva ascendente inicial para que la gráfica luzca completa desde el primer frame
+  for (let k = 0; k < TOTAL_POINTS; k++) {
+    const ratio = k / (TOTAL_POINTS - 1);
+    const wave = Math.sin(k * 0.55) * 1.4;
+    const base = startFill > 12
+      ? Math.max(4, startFill - 44 * (1 - ratio) + wave)
+      : Math.max(1, startFill * ratio + wave * 0.25);
+    historyData[k] = Math.min(100, base);
+  }
+  historyData[TOTAL_POINTS - 1] = startFill;
+
+  function drawSparkline() {
+    if (!chartCanvas) return;
+    const c = chartCanvas.getContext('2d');
+    const w = chartCanvas.width = chartCanvas.offsetWidth;
+    const h = chartCanvas.height = chartCanvas.offsetHeight;
+    if (!w || !h) return;
+
+    c.clearRect(0, 0, w, h);
+
+    const paddingX = 20;
+    const paddingY = 16;
+    const plotW = w - paddingX * 2;
+    const plotH = h - paddingY * 2;
+
+    const coords = [];
+    for (let i = 0; i < TOTAL_POINTS; i++) {
+      const val = historyData[i];
+      const x = paddingX + (i / (TOTAL_POINTS - 1)) * plotW;
+      if (val !== null && typeof val === 'number') {
+        const y = paddingY + plotH - (val / 100) * plotH;
+        coords.push({ x, y, val, idx: i });
+      } else {
+        coords.push({ x, y: null, val: null, idx: i });
+      }
+    }
+
+    const validCoords = coords.filter(p => p.y !== null);
+    if (validCoords.length > 1) {
+      const grad = c.createLinearGradient(0, paddingY, 0, h);
+      grad.addColorStop(0, 'rgba(13, 205, 123, 0.45)');
+      grad.addColorStop(0.65, 'rgba(13, 205, 123, 0.12)');
+      grad.addColorStop(1, 'rgba(13, 205, 123, 0.0)');
+
+      c.beginPath();
+      c.moveTo(validCoords[0].x, h);
+      c.lineTo(validCoords[0].x, validCoords[0].y);
+      for (let i = 0; i < validCoords.length - 1; i++) {
+        const p0 = validCoords[i];
+        const p1 = validCoords[i + 1];
+        const midX = (p0.x + p1.x) / 2;
+        c.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
+      }
+      c.lineTo(validCoords[validCoords.length - 1].x, h);
+      c.closePath();
+      c.fillStyle = grad;
+      c.fill();
+
+      c.beginPath();
+      c.moveTo(validCoords[0].x, validCoords[0].y);
+      for (let i = 0; i < validCoords.length - 1; i++) {
+        const p0 = validCoords[i];
+        const p1 = validCoords[i + 1];
+        const midX = (p0.x + p1.x) / 2;
+        c.bezierCurveTo(midX, p0.y, midX, p1.y, p1.x, p1.y);
+      }
+      c.lineWidth = 2.4;
+      c.strokeStyle = '#0DCD7B';
+      c.stroke();
+
+      const last = validCoords[validCoords.length - 1];
+      if (last.idx === TOTAL_POINTS - 1) {
+        c.beginPath();
+        c.arc(last.x, last.y, 4.5, 0, Math.PI * 2);
+        c.fillStyle = '#0DCD7B';
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = '#ffffff';
+        c.stroke();
+      }
+    }
+
+    c.fillStyle = '#9ca3af';
+    c.font = '10px monospace';
+    c.textAlign = 'left';
+    c.fillText('-27s', paddingX, h - 3);
+    c.textAlign = 'center';
+    c.fillText('-14s', paddingX + plotW / 2, h - 3);
+    c.textAlign = 'right';
+    c.fillText('AHORA', w - paddingX, h - 3);
+  }
+
+  setInterval(() => {
+    if (isPaused || isTabHidden) return;
+    historyData.shift();
+    historyData.push(currentTelemetry.charge);
+    drawSparkline();
+  }, 600);
+
+  window.addEventListener('resize', drawSparkline);
+
+  // Inicialización (sin transición en el primer frame para mostrar los gauges exactos al instante)
+  setStatusBadge('filling');
+  currentTelemetry = computeTelemetry(fillPercentage, simClock, 'filling');
+  if (voltageCircle) voltageCircle.style.transition = 'none';
+  if (currentCircle) currentCircle.style.transition = 'none';
+  updateGauges(currentTelemetry);
+  requestAnimationFrame(() => {
+    if (voltageCircle) voltageCircle.style.transition = '';
+    if (currentCircle) currentCircle.style.transition = '';
+  });
+  drawSparkline();
+  drawWater(performance.now());
+})();
+</script>
+
+</body>
+</html>
